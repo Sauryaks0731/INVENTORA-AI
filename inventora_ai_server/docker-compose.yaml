@@ -1,0 +1,30 @@
+services:
+  # Development services
+  postgres:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "8090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: inventora_ai
+      POSTGRES_PASSWORD: "DASq3Gqa-8Ht3A_18sbzOB0WeWS0i_5k"
+    volumes:
+      - inventora_ai_data:/var/lib/postgresql/data
+
+
+  # Test services
+  postgres_test:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "9090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: inventora_ai_test
+      POSTGRES_PASSWORD: "sdWyKRddaFkzt76qbDQ5RnCU3wgOIBqf"
+    volumes:
+      - inventora_ai_test_data:/var/lib/postgresql/data
+
+
+volumes:
+  inventora_ai_data:
+  inventora_ai_test_data:
