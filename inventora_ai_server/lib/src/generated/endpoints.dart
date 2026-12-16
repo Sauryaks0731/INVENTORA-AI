@@ -368,6 +368,25 @@ class Endpoints extends _is.EndpointDispatch {
                     params['name'],
                   ),
         ),
+        'generateIdea': _is.MethodConnector(
+          name: 'generateIdea',
+          params: {
+            'idea': _is.ParameterDescription(
+              name: 'idea',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['greeting'] as _il624ik7.GreetingEndpoint)
+                  .generateIdea(
+                    session,
+                    params['idea'],
+                  ),
+        ),
       },
     );
   }

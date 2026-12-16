@@ -352,8 +352,6 @@ class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
       );
 }
 
-/// This is an example endpoint that returns a greeting message through
-/// its [hello] method.
 /// {@category Endpoint}
 class EndpointGreeting extends _isc.EndpointRef {
   EndpointGreeting(_isc.EndpointCaller caller) : super(caller);
@@ -361,12 +359,18 @@ class EndpointGreeting extends _isc.EndpointRef {
   @override
   String get name => 'greeting';
 
-  /// Returns a personalized greeting message: "Hello {name}".
   _ida.Future<_i3lp6dj9.Greeting> hello(String name) =>
       caller.callServerEndpoint<_i3lp6dj9.Greeting>(
         'greeting',
         'hello',
         {'name': name},
+      );
+
+  _ida.Future<String> generateIdea(String idea) =>
+      caller.callServerEndpoint<String>(
+        'greeting',
+        'generateIdea',
+        {'idea': idea},
       );
 }
 
