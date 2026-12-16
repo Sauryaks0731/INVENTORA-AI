@@ -1,2 +1,7 @@
+
 project:
   projectId: "inventora-ai-saurya"
+  scripts:
+    pre_deploy:
+      - "serverpod generate"
+      - "serverpod run flutter_build"
