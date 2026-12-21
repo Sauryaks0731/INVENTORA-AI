@@ -351,22 +351,13 @@ class Endpoints extends _is.EndpointDispatch {
       methodConnectors: {
         'hello': _is.MethodConnector(
           name: 'hello',
-          params: {
-            'name': _is.ParameterDescription(
-              name: 'name',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-          },
+          params: {},
           call:
               (
                 _is.Session session,
                 Map<String, dynamic> params,
-              ) async =>
-                  (endpoints['greeting'] as _il624ik7.GreetingEndpoint).hello(
-                    session,
-                    params['name'],
-                  ),
+              ) async => (endpoints['greeting'] as _il624ik7.GreetingEndpoint)
+                  .hello(session),
         ),
         'generateIdea': _is.MethodConnector(
           name: 'generateIdea',
@@ -385,6 +376,31 @@ class Endpoints extends _is.EndpointDispatch {
                   .generateIdea(
                     session,
                     params['idea'],
+                  ),
+        ),
+        'generatePrototypeImage': _is.MethodConnector(
+          name: 'generatePrototypeImage',
+          params: {
+            'productName': _is.ParameterDescription(
+              name: 'productName',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'visualDescription': _is.ParameterDescription(
+              name: 'visualDescription',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['greeting'] as _il624ik7.GreetingEndpoint)
+                  .generatePrototypeImage(
+                    session,
+                    params['productName'],
+                    params['visualDescription'],
                   ),
         ),
       },

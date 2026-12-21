@@ -16,3 +16,4 @@ jwtRefresh:
 greeting:
   - hello:
   - generateIdea:
+  - generatePrototypeImage:

@@ -13,8 +13,6 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
 import 'dart:io' as _idi;
-import 'package:inventora_ai_server/src/generated/greetings/greeting.dart'
-    as _i0lb1bw3;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
@@ -643,10 +641,7 @@ class _GreetingEndpoint {
 
   final _is.SerializationManager _serializationManager;
 
-  _ida.Future<_i0lb1bw3.Greeting> hello(
-    _ist.TestSessionBuilder sessionBuilder,
-    String name,
-  ) async {
+  _ida.Future<String> hello(_ist.TestSessionBuilder sessionBuilder) async {
     return _ist.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
           (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
@@ -658,7 +653,7 @@ class _GreetingEndpoint {
           createSessionCallback: (_) => _localUniqueSession,
           endpointPath: 'greeting',
           methodName: 'hello',
-          parameters: _ist.testObjectToJson({'name': name}),
+          parameters: _ist.testObjectToJson({}),
           serializationManager: _serializationManager,
         );
         var _localReturnValue =
@@ -666,7 +661,7 @@ class _GreetingEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _ida.Future<_i0lb1bw3.Greeting>);
+                as _ida.Future<String>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -690,6 +685,41 @@ class _GreetingEndpoint {
           endpointPath: 'greeting',
           methodName: 'generateIdea',
           parameters: _ist.testObjectToJson({'idea': idea}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<String>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<String> generatePrototypeImage(
+    _ist.TestSessionBuilder sessionBuilder,
+    String productName,
+    String visualDescription,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'greeting',
+            method: 'generatePrototypeImage',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'greeting',
+          methodName: 'generatePrototypeImage',
+          parameters: _ist.testObjectToJson({
+            'productName': productName,
+            'visualDescription': visualDescription,
+          }),
           serializationManager: _serializationManager,
         );
         var _localReturnValue =

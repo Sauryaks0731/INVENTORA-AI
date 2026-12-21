@@ -12,8 +12,6 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
 import 'package:http/http.dart' as _i85jenna;
-import 'package:inventora_ai_client/src/protocol/greetings/greeting.dart'
-    as _i3lp6dj9;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
@@ -359,12 +357,11 @@ class EndpointGreeting extends _isc.EndpointRef {
   @override
   String get name => 'greeting';
 
-  _ida.Future<_i3lp6dj9.Greeting> hello(String name) =>
-      caller.callServerEndpoint<_i3lp6dj9.Greeting>(
-        'greeting',
-        'hello',
-        {'name': name},
-      );
+  _ida.Future<String> hello() => caller.callServerEndpoint<String>(
+    'greeting',
+    'hello',
+    {},
+  );
 
   _ida.Future<String> generateIdea(String idea) =>
       caller.callServerEndpoint<String>(
@@ -372,6 +369,18 @@ class EndpointGreeting extends _isc.EndpointRef {
         'generateIdea',
         {'idea': idea},
       );
+
+  _ida.Future<String> generatePrototypeImage(
+    String productName,
+    String visualDescription,
+  ) => caller.callServerEndpoint<String>(
+    'greeting',
+    'generatePrototypeImage',
+    {
+      'productName': productName,
+      'visualDescription': visualDescription,
+    },
+  );
 }
 
 class Modules {
