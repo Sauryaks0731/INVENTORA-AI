@@ -924,21 +924,30 @@ class _GreetingsScreenState extends State<GreetingsScreen> {
           ),
           const SizedBox(height: 10),
           if (_aiImageBase64 != null)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(13),
-              child: Image.memory(
-                base64Decode(_aiImageBase64!),
-                width: double.infinity,
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) {
-                  return const Padding(
-                    padding: EdgeInsets.all(25),
-                    child: Text(
-                      'Unable to display prototype image.',
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  );
-                },
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: 420,
+                  maxHeight: 300,
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(13),
+                  child: Image.memory(
+                    base64Decode(_aiImageBase64!),
+                    width: 420,
+                    height: 300,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) {
+                      return const Padding(
+                        padding: EdgeInsets.all(25),
+                        child: Text(
+                          'Unable to display prototype image.',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ),
             )
           else if (_isImageLoading)
@@ -1285,12 +1294,15 @@ class _GreetingsScreenState extends State<GreetingsScreen> {
                     ),
                     if (item['image']!.isNotEmpty) ...[
                       const SizedBox(height: 12),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: Image.memory(
-                          base64Decode(item['image']!),
-                          width: double.infinity,
-                          fit: BoxFit.contain,
+                      Center(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.memory(
+                            base64Decode(item['image']!),
+                            width: 180,
+                            height: 140,
+                            fit: BoxFit.contain,
+                          ),
                         ),
                       ),
                     ],
