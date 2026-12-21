@@ -147,7 +147,6 @@ Show only the product, without text, labels or watermarks.
       },
       body: jsonEncode({
         'prompt': prompt,
-        'num_steps': 4,
       }),
     );
 

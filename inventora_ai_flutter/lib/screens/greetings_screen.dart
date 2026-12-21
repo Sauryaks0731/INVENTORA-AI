@@ -49,7 +49,7 @@ class _GreetingsScreenState extends State<GreetingsScreen> {
   Future<void> _sendToAI() async {
     final idea = _chatController.text.trim();
 
-    if (idea.isEmpty || _isLoading) return;
+    if (idea.isEmpty || _isLoading || _isImageLoading) return;
 
     FocusScope.of(context).unfocus();
 
@@ -70,10 +70,30 @@ class _GreetingsScreenState extends State<GreetingsScreen> {
       setState(() {
         _aiResponse = response;
         _isLoading = false;
-        _isImageLoading = false;
-        _aiImageBase64 = null;
-        _aiImageError = null;
+        _isImageLoading = true;
       });
+
+      try {
+        final image = await client.greeting.generatePrototypeImage(
+          _productName(),
+          _getVisualDescription(),
+        );
+
+        if (!mounted) return;
+
+        setState(() {
+          _aiImageBase64 = _normaliseBase64(image);
+          _isImageLoading = false;
+          _aiImageError = null;
+        });
+      } catch (e) {
+        if (!mounted) return;
+
+        setState(() {
+          _aiImageError = e.toString();
+          _isImageLoading = false;
+        });
+      }
     } catch (e) {
       if (!mounted) return;
 
