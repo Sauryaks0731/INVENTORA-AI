@@ -108,75 +108,69 @@ Keep the explanation clear, practical and creative.
     String productName,
     String visualDescription,
   ) async {
-    final apiKey = session.passwords['geminiApiKey'];
+    final apiToken = session.passwords['cloudflareApiToken'];
+    final accountId = session.passwords['cloudflareAccountId'];
 
-    if (apiKey == null || apiKey.isEmpty) {
-      throw Exception('Gemini API key is missing.');
+    if (apiToken == null || apiToken.isEmpty) {
+      throw Exception('Cloudflare API token is missing.');
+    }
+
+    if (accountId == null || accountId.isEmpty) {
+      throw Exception('Cloudflare Account ID is missing.');
     }
 
     final url = Uri.parse(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent',
+      'https://api.cloudflare.com/client/v4/accounts/$accountId/ai/run/@cf/black-forest-labs/flux-1-schnell',
     );
 
-    final response = await http.post(
-      url,
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey,
-      },
-      body: jsonEncode({
-        'contents': [
-          {
-            'parts': [
-              {
-                'text':
-                    '''
-Create a high-quality 3D product concept render.
+    final prompt =
+        '''
+Create a highly realistic professional 3D industrial product render.
 
 Product name: $productName
 
 Product description: $visualDescription
 
-Show the complete invention clearly.
-Use a professional industrial design presentation,
-realistic materials, clean studio lighting,
-and a simple neutral background.
-''',
-              },
-            ],
-          },
-        ],
-        'generationConfig': {
-          'responseModalities': ['IMAGE'],
-          'imageConfig': {
-            'aspectRatio': '16:9',
-            'imageSize': '1K',
-          },
-        },
+Show the complete invention as a realistic physical product.
+Use accurate proportions, realistic materials, detailed components,
+professional studio lighting, a clean neutral background,
+and premium commercial product photography.
+
+Show only the product, without text, labels or watermarks.
+''';
+
+    final response = await http.post(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $apiToken',
+      },
+      body: jsonEncode({
+        'prompt': prompt,
+        'num_steps': 4,
       }),
     );
 
     if (response.statusCode != 200) {
       throw Exception(
-        'Image API Error ${response.statusCode}: ${response.body}',
+        'Cloudflare Image API Error ${response.statusCode}: ${response.body}',
       );
     }
 
     final data = jsonDecode(response.body);
-    final parts = data['candidates']?[0]?['content']?['parts'];
 
-    if (parts == null) {
-      throw Exception('No image returned by Gemini.');
+    if (data['success'] != true) {
+      throw Exception(
+        'Cloudflare image generation failed: ${data['errors']}',
+      );
     }
 
-    for (final part in parts) {
-      final imageData = part['inlineData']?['data'];
+    final imageData = data['result']?['image'];
 
-      if (imageData != null) {
-        return imageData.toString();
-      }
+    if (imageData == null || imageData.toString().isEmpty) {
+      throw Exception('No image returned by Cloudflare.');
     }
 
-    throw Exception('Image data not found in Gemini response.');
+    return imageData.toString();
   }
 }
