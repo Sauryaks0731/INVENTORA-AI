@@ -9,6 +9,8 @@ import 'src/generated/serverpod.dart';
 import 'src/web/routes/app_config_route.dart';
 import 'src/web/routes/root.dart';
 
+import 'package:serverpod_auth_idp_server/providers/google.dart';
+
 /// The starting point of the Serverpod server.
 void run(List<String> args) async {
   // Initialize Serverpod. The generated Serverpod class is already connected
@@ -33,6 +35,7 @@ void run(List<String> args) async {
       ServerpodCloudEmailIdpConfig(
         appDisplayName: 'inventora_ai',
       ),
+      GoogleIdpConfigFromPasswords(),
     ],
   );
 
