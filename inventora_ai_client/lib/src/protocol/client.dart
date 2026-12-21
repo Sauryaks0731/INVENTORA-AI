@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+import 'dart:typed_data' as _idt;
 import 'package:http/http.dart' as _i85jenna;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
@@ -19,116 +20,12 @@ import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'protocol.dart' as _il2as5qe;
 
-/// By extending [EmailOtpIdpBaseEndpoint], the email identity provider
-/// endpoints, including the passwordless sign-in with one-time passwords, are
-/// made available on the server and enable the corresponding sign-in widget on
-/// the client.
-///
-/// Extend [EmailIdpBaseEndpoint] instead for the password based sign-in only.
 /// {@category Endpoint}
-class EndpointEmailIdp extends _iaic.EndpointEmailOtpIdpBase {
+class EndpointEmailIdp extends _iaic.EndpointEmailIdpBase {
   EndpointEmailIdp(_isc.EndpointCaller caller) : super(caller);
 
   @override
   String get name => 'emailIdp';
-
-  /// Starts a passwordless login by sending a one-time password to [email].
-  ///
-  /// The code is sent whether or not an account is registered for the email.
-  /// If none is, verifying the code lets the user create a new account.
-  ///
-  /// Always returns a login request ID, which must be passed to
-  /// [verifyOtpLoginCode] together with the one-time password.
-  ///
-  /// Throws an [EmailAccountRequestException] in case of errors, with reason:
-  /// - [EmailAccountRequestExceptionReason.policyViolation] if the email is
-  ///   not valid.
-  /// - [EmailAccountRequestExceptionReason.tooManyAttempts] if too many
-  ///   one-time passwords have been requested for the email.
-  @override
-  _ida.Future<_isc.UuidValue> startOtpLogin({required String email}) =>
-      caller.callServerEndpoint<_isc.UuidValue>(
-        'emailIdp',
-        'startOtpLogin',
-        {'email': email},
-      );
-
-  /// Verifies a one-time password and returns a token to complete the login.
-  ///
-  /// If [EmailAccountOtpVerificationResult.accountExists] is `true`, pass the
-  /// token to [finishOtpLogin] to sign in. Otherwise, have the user accept the
-  /// terms (and optionally set a password if
-  /// [EmailAccountOtpVerificationResult.allowPassword] is `true`) and pass it
-  /// to [finishOtpRegistration] to create the account.
-  ///
-  /// Throws an [EmailAccountRequestException] in case of errors, with reason:
-  /// - [EmailAccountRequestExceptionReason.expired] if the login request has
-  ///   already expired.
-  /// - [EmailAccountRequestExceptionReason.tooManyAttempts] if the user has
-  ///   made too many attempts to verify the code.
-  /// - [EmailAccountRequestExceptionReason.invalid] if no request exists for
-  ///   the given [otpLoginRequestId] or [verificationCode] is invalid.
-  @override
-  _ida.Future<_iaic.EmailAccountOtpVerificationResult> verifyOtpLoginCode({
-    required _isc.UuidValue otpLoginRequestId,
-    required String verificationCode,
-  }) => caller.callServerEndpoint<_iaic.EmailAccountOtpVerificationResult>(
-    'emailIdp',
-    'verifyOtpLoginCode',
-    {
-      'otpLoginRequestId': otpLoginRequestId,
-      'verificationCode': verificationCode,
-    },
-  );
-
-  /// Completes a passwordless login for an existing account and returns a new
-  /// session.
-  ///
-  /// Throws an [EmailAccountRequestException] in case of errors, with reason:
-  /// - [EmailAccountRequestExceptionReason.expired] if the login request has
-  ///   already expired.
-  /// - [EmailAccountRequestExceptionReason.invalid] if the [otpLoginToken] is
-  ///   invalid or no account exists for the email.
-  ///
-  /// Throws an [AuthUserBlockedException] if the auth user is blocked.
-  @override
-  _ida.Future<_iacc.AuthSuccess> finishOtpLogin({
-    required String otpLoginToken,
-  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
-    'emailIdp',
-    'finishOtpLogin',
-    {'otpLoginToken': otpLoginToken},
-  );
-
-  /// Completes a passwordless login for an email without an account, by
-  /// creating a new auth user with a profile and attaching the verified email
-  /// to it.
-  ///
-  /// Must only be called after the user accepted the terms. The [password] is
-  /// optional, and may only be set if
-  /// [EmailAccountOtpVerificationResult.allowPassword] was `true`.
-  ///
-  /// Throws an [EmailAccountRequestException] in case of errors, with reason:
-  /// - [EmailAccountRequestExceptionReason.expired] if the login request has
-  ///   already expired.
-  /// - [EmailAccountRequestExceptionReason.policyViolation] if a password is
-  ///   given but not allowed, or it does not comply with the password policy.
-  /// - [EmailAccountRequestExceptionReason.invalid] if the [otpLoginToken] is
-  ///   invalid or an account already exists for the email.
-  ///
-  /// Returns a session for the newly created user.
-  @override
-  _ida.Future<_iacc.AuthSuccess> finishOtpRegistration({
-    required String otpLoginToken,
-    String? password,
-  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
-    'emailIdp',
-    'finishOtpRegistration',
-    {
-      'otpLoginToken': otpLoginToken,
-      'password': password,
-    },
-  );
 
   /// Logs in the user and returns a new session.
   ///
@@ -308,6 +205,98 @@ class EndpointEmailIdp extends _iaic.EndpointEmailOtpIdpBase {
   );
 }
 
+/// {@category Endpoint}
+class EndpointGitHubIdp extends _iaic.EndpointGitHubIdpBase {
+  EndpointGitHubIdp(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'gitHubIdp';
+
+  /// Validates a GitHub authorization code and either logs in the associated
+  /// user or creates a new user account if the GitHub account ID is not yet
+  /// known.
+  ///
+  /// This method exchanges the `authorization code` for an `access token` using
+  /// `PKCE`, then authenticates the user.
+  ///
+  /// If a new user is created an associated [UserProfile] is also created.
+  @override
+  _ida.Future<_iacc.AuthSuccess> login({
+    required String code,
+    required String codeVerifier,
+    required String redirectUri,
+  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
+    'gitHubIdp',
+    'login',
+    {
+      'code': code,
+      'codeVerifier': codeVerifier,
+      'redirectUri': redirectUri,
+    },
+  );
+
+  @override
+  _ida.Future<bool> hasAccount() => caller.callServerEndpoint<bool>(
+    'gitHubIdp',
+    'hasAccount',
+    {},
+  );
+}
+
+/// {@category Endpoint}
+class EndpointGoogleIdp extends _iaic.EndpointGoogleIdpBase {
+  EndpointGoogleIdp(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'googleIdp';
+
+  /// Validates a Google ID token and either logs in the associated user or
+  /// creates a new user account if the Google account ID is not yet known.
+  ///
+  /// If a new user is created an associated [UserProfile] is also created.
+  @override
+  _ida.Future<_iacc.AuthSuccess> login({
+    required String idToken,
+    required String? accessToken,
+  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
+    'googleIdp',
+    'login',
+    {
+      'idToken': idToken,
+      'accessToken': accessToken,
+    },
+  );
+
+  /// Validates a Google authorization code from the web OAuth2 PKCE flow and
+  /// either logs in the associated user or creates a new account.
+  ///
+  /// This is the web counterpart of [login], which accepts an ID token directly
+  /// (used on native platforms via the `google_sign_in` package).
+  ///
+  /// If a new user is created an associated [UserProfile] is also created.
+  @override
+  _ida.Future<_iacc.AuthSuccess> loginWithCode({
+    required String code,
+    required String codeVerifier,
+    required String redirectUri,
+  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
+    'googleIdp',
+    'loginWithCode',
+    {
+      'code': code,
+      'codeVerifier': codeVerifier,
+      'redirectUri': redirectUri,
+    },
+  );
+
+  @override
+  _ida.Future<bool> hasAccount() => caller.callServerEndpoint<bool>(
+    'googleIdp',
+    'hasAccount',
+    {},
+  );
+}
+
 /// By extending [RefreshJwtTokensEndpoint], the JWT token refresh endpoint
 /// is made available on the server and enables automatic token refresh on the client.
 /// {@category Endpoint}
@@ -347,6 +336,61 @@ class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
         'refreshAccessToken',
         {'refreshToken': refreshToken},
         authenticated: false,
+      );
+}
+
+/// {@category Endpoint}
+class EndpointUserProfileEdit extends _iacc.EndpointUserProfileEditBase {
+  EndpointUserProfileEdit(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'userProfileEdit';
+
+  /// Removes the user's uploaded image, setting it to null.
+  ///
+  /// The client should handle displaying a placeholder for users without images.
+  @override
+  _ida.Future<_iacc.UserProfileModel> removeUserImage() =>
+      caller.callServerEndpoint<_iacc.UserProfileModel>(
+        'userProfileEdit',
+        'removeUserImage',
+        {},
+      );
+
+  /// Sets a new user image for the signed in user.
+  @override
+  _ida.Future<_iacc.UserProfileModel> setUserImage(_idt.ByteData image) =>
+      caller.callServerEndpoint<_iacc.UserProfileModel>(
+        'userProfileEdit',
+        'setUserImage',
+        {'image': image},
+      );
+
+  /// Changes the name of a user.
+  @override
+  _ida.Future<_iacc.UserProfileModel> changeUserName(String? userName) =>
+      caller.callServerEndpoint<_iacc.UserProfileModel>(
+        'userProfileEdit',
+        'changeUserName',
+        {'userName': userName},
+      );
+
+  /// Changes the full name of a user.
+  @override
+  _ida.Future<_iacc.UserProfileModel> changeFullName(String? fullName) =>
+      caller.callServerEndpoint<_iacc.UserProfileModel>(
+        'userProfileEdit',
+        'changeFullName',
+        {'fullName': fullName},
+      );
+
+  /// Returns the user profile of the current user.
+  @override
+  _ida.Future<_iacc.UserProfileModel> get() =>
+      caller.callServerEndpoint<_iacc.UserProfileModel>(
+        'userProfileEdit',
+        'get',
+        {},
       );
 }
 
@@ -423,7 +467,15 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointEmailIdp emailIdp = EndpointEmailIdp(this);
 
+  late final EndpointGitHubIdp gitHubIdp = EndpointGitHubIdp(this);
+
+  late final EndpointGoogleIdp googleIdp = EndpointGoogleIdp(this);
+
   late final EndpointJwtRefresh jwtRefresh = EndpointJwtRefresh(this);
+
+  late final EndpointUserProfileEdit userProfileEdit = EndpointUserProfileEdit(
+    this,
+  );
 
   late final EndpointGreeting greeting = EndpointGreeting(this);
 
@@ -432,7 +484,10 @@ class Client extends _isc.ServerpodClientShared {
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {
     'emailIdp': emailIdp,
+    'gitHubIdp': gitHubIdp,
+    'googleIdp': googleIdp,
     'jwtRefresh': jwtRefresh,
+    'userProfileEdit': userProfileEdit,
     'greeting': greeting,
   };
 

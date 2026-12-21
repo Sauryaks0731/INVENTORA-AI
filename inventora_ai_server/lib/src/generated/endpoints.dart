@@ -10,6 +10,7 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'dart:typed_data' as _idt;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
@@ -19,6 +20,7 @@ import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/github_idp_endpoint.dart' as _iuaixnf2;
 import '../auth/google_idp_endpoint.dart' as _i71axiz0;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
+import '../auth/user_profile_edit_endpoint.dart' as _ije0zjyg;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
 
 class Endpoints extends _is.EndpointDispatch {
@@ -58,6 +60,12 @@ class Endpoints extends _is.EndpointDispatch {
           'jwtRefresh',
           null,
         ),
+      'userProfileEdit': _ije0zjyg.UserProfileEditEndpoint()
+        ..initialize(
+          server,
+          'userProfileEdit',
+          null,
+        ),
       'greeting': _il624ik7.GreetingEndpoint()
         ..initialize(
           server,
@@ -69,94 +77,6 @@ class Endpoints extends _is.EndpointDispatch {
       name: 'emailIdp',
       endpoint: endpoints['emailIdp']!,
       methodConnectors: {
-        'startOtpLogin': _is.MethodConnector(
-          name: 'startOtpLogin',
-          params: {
-            'email': _is.ParameterDescription(
-              name: 'email',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['emailIdp'] as _iuc1hd5t.EmailIdpEndpoint)
-                  .startOtpLogin(
-                    session,
-                    email: params['email'],
-                  ),
-        ),
-        'verifyOtpLoginCode': _is.MethodConnector(
-          name: 'verifyOtpLoginCode',
-          params: {
-            'otpLoginRequestId': _is.ParameterDescription(
-              name: 'otpLoginRequestId',
-              type: _is.getType<_is.UuidValue>(),
-              nullable: false,
-            ),
-            'verificationCode': _is.ParameterDescription(
-              name: 'verificationCode',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['emailIdp'] as _iuc1hd5t.EmailIdpEndpoint)
-                  .verifyOtpLoginCode(
-                    session,
-                    otpLoginRequestId: params['otpLoginRequestId'],
-                    verificationCode: params['verificationCode'],
-                  ),
-        ),
-        'finishOtpLogin': _is.MethodConnector(
-          name: 'finishOtpLogin',
-          params: {
-            'otpLoginToken': _is.ParameterDescription(
-              name: 'otpLoginToken',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['emailIdp'] as _iuc1hd5t.EmailIdpEndpoint)
-                  .finishOtpLogin(
-                    session,
-                    otpLoginToken: params['otpLoginToken'],
-                  ),
-        ),
-        'finishOtpRegistration': _is.MethodConnector(
-          name: 'finishOtpRegistration',
-          params: {
-            'otpLoginToken': _is.ParameterDescription(
-              name: 'otpLoginToken',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-            'password': _is.ParameterDescription(
-              name: 'password',
-              type: _is.getType<String?>(),
-              nullable: true,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['emailIdp'] as _iuc1hd5t.EmailIdpEndpoint)
-                  .finishOtpRegistration(
-                    session,
-                    otpLoginToken: params['otpLoginToken'],
-                    password: params['password'],
-                  ),
-        ),
         'login': _is.MethodConnector(
           name: 'login',
           params: {
@@ -475,6 +395,99 @@ class Endpoints extends _is.EndpointDispatch {
                         session,
                         refreshToken: params['refreshToken'],
                       ),
+        ),
+      },
+    );
+    connectors['userProfileEdit'] = _is.EndpointConnector(
+      name: 'userProfileEdit',
+      endpoint: endpoints['userProfileEdit']!,
+      methodConnectors: {
+        'removeUserImage': _is.MethodConnector(
+          name: 'removeUserImage',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['userProfileEdit']
+                          as _ije0zjyg.UserProfileEditEndpoint)
+                      .removeUserImage(session),
+        ),
+        'setUserImage': _is.MethodConnector(
+          name: 'setUserImage',
+          params: {
+            'image': _is.ParameterDescription(
+              name: 'image',
+              type: _is.getType<_idt.ByteData>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['userProfileEdit']
+                          as _ije0zjyg.UserProfileEditEndpoint)
+                      .setUserImage(
+                        session,
+                        params['image'],
+                      ),
+        ),
+        'changeUserName': _is.MethodConnector(
+          name: 'changeUserName',
+          params: {
+            'userName': _is.ParameterDescription(
+              name: 'userName',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['userProfileEdit']
+                          as _ije0zjyg.UserProfileEditEndpoint)
+                      .changeUserName(
+                        session,
+                        params['userName'],
+                      ),
+        ),
+        'changeFullName': _is.MethodConnector(
+          name: 'changeFullName',
+          params: {
+            'fullName': _is.ParameterDescription(
+              name: 'fullName',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['userProfileEdit']
+                          as _ije0zjyg.UserProfileEditEndpoint)
+                      .changeFullName(
+                        session,
+                        params['fullName'],
+                      ),
+        ),
+        'get': _is.MethodConnector(
+          name: 'get',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['userProfileEdit']
+                          as _ije0zjyg.UserProfileEditEndpoint)
+                      .get(session),
         ),
       },
     );

@@ -1,8 +1,4 @@
 emailIdp:
-  - startOtpLogin:
-  - verifyOtpLoginCode:
-  - finishOtpLogin:
-  - finishOtpRegistration:
   - login:
   - startRegistration:
   - verifyRegistrationCode:
@@ -20,6 +16,12 @@ googleIdp:
   - hasAccount:
 jwtRefresh:
   - refreshAccessToken:
+userProfileEdit:
+  - removeUserImage:
+  - setUserImage:
+  - changeUserName:
+  - changeFullName:
+  - get:
 greeting:
   - hello:
   - generateIdea:

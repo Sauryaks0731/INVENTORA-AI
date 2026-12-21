@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'screens/greetings_screen.dart';
+import 'screens/sign_in_screen.dart';
 
 import 'client.dart';
 
@@ -25,7 +26,9 @@ class InventoraApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: const GreetingsScreen(),
+      home: const SignInScreen(
+        child: GreetingsScreen(),
+      ),
     );
   }
 }

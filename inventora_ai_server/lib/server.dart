@@ -10,6 +10,7 @@ import 'src/web/routes/app_config_route.dart';
 import 'src/web/routes/root.dart';
 
 import 'package:serverpod_auth_idp_server/providers/google.dart';
+import 'package:serverpod_auth_idp_server/providers/github.dart';
 
 /// The starting point of the Serverpod server.
 void run(List<String> args) async {
@@ -26,16 +27,11 @@ void run(List<String> args) async {
       JwtConfigFromPasswords(),
     ],
     identityProviderBuilders: [
-      // Configure the email identity provider for email/password authentication.
-      // The default setup works with Serverpod Cloud without configuration. In
-      // development the verification codes are logged to the console, and in
-      // staging and production they are sent through the Serverpod Cloud email
-      // service. If you want to use a custom provider for sending emails, use
-      // `EmailIdpConfigFromPasswords`.
       ServerpodCloudEmailIdpConfig(
         appDisplayName: 'inventora_ai',
       ),
       GoogleIdpConfigFromPasswords(),
+      GitHubIdpConfigFromPasswords(),
     ],
   );
 
@@ -101,6 +97,11 @@ void run(List<String> args) async {
     ),
   );
 
-  // Start the server.
+  pod.webServer.addRoute(
+    FlutterWebAuth2CallbackRoute(
+      host: 'inventora-ai-saurya.serverpod.space',
+    ),
+    '/auth/callback',
+  );
   await pod.start();
 }
